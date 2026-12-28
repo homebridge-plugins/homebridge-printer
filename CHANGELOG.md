@@ -2,6 +2,12 @@
 
 All notable changes to `@homebridge-plugins/homebridge-printer` will be documented in this file.
 
+## v1.0.4 (Pending Release)
+
+### Changed
+
+- fix(matter): keep the homekit accessories until the matter ones are really published
+
 ## v1.0.3 (2026-12-27)
 
 ### Changed

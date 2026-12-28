@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { normaliseEnergyConfig, powerState } from '../lib/energy.js'
 import { createPrinter } from './fake-ipp-printer.js'
-import { boot, homebridge, loadHomebridge, sleep, useStorage } from './harness.js'
+import { boot, homebridge, loadHomebridge, serialise, sleep, useStorage } from './harness.js'
 
 const DASHBOARD = 18590
 const CLUSTERS = new Set([
@@ -27,7 +27,7 @@ let printer
 let storage
 let run
 
-function makeMatter(api, { startingRefusals = 0, restored = [] } = {}) {
+function makeMatter(api, { startingRefusals = 0, restored = [], externalsOnly } = {}) {
   const registered = new Map()
   const log = { errors: [], registerCalls: 0, unregistered: [] }
   let refusals = startingRefusals
@@ -54,6 +54,9 @@ function makeMatter(api, { startingRefusals = 0, restored = [] } = {}) {
       log.registerCalls++
       if (refusals-- > 0) {
         throw new Error('Cannot register Matter accessories yet - the Matter server for this bridge is still starting.')
+      }
+      if (externalsOnly) {
+        return // Homebridge drops it, and the call still resolves
       }
       for (const a of accessories) {
         for (const field of [
@@ -127,15 +130,16 @@ function makeMatter(api, { startingRefusals = 0, restored = [] } = {}) {
 }
 
 /** Starts the plugin with Matter on (or off), on Homebridge 2.5 (or another version). */
-function start(config, { matterOn = true, version, startingRefusals, restored, cachedHap = [] } = {}) {
+function start(config, { matterOn = true, version, startingRefusals, restored, cachedHap = [], externalsOnly } = {}) {
   let m
   run = boot(config, {
     setup: (api) => {
-      m = makeMatter(api, { startingRefusals, restored })
+      m = makeMatter(api, { startingRefusals, restored, externalsOnly })
       if (matterOn) {
         Object.defineProperty(api, 'matter', { value: m.matter, configurable: true })
       }
       api.isMatterEnabled = () => matterOn
+      api.isMatterExternalsOnly = () => externalsOnly === true
       if (version) {
         Object.defineProperty(api, 'serverVersion', { value: version, configurable: true })
         api.versionGreaterOrEqual = v => v.localeCompare(version, undefined, { numeric: true }) <= 0
@@ -386,6 +390,67 @@ describe('matter only', () => {
     expect(run.log.lines.some(l => l.includes('"Matter only" is turned on, but Matter is not turned on'))).toBe(true)
     await stop()
   })
+})
+
+describe('matter is on, but cannot publish the outlets', () => {
+  const names = ['Study', 'Study Online', 'Study Printing']
+  let cachedHap
+  let onlineSwitch
+
+  const boots = (top, options) => {
+    start(cfg({}, top), { cachedHap, ...options })
+    onlineSwitch = run.all.find(a => a.displayName === 'Study Online').getService(run.hap.Service.Switch)
+  }
+  const isOn = () => onlineSwitch.getCharacteristic(run.hap.Characteristic.On).value
+
+  beforeAll(async () => {
+    start(cfg(), { matterOn: false })
+    await sleep(500)
+    cachedHap = serialise(run.registered)
+    expect(run.registered.map(a => a.displayName).sort()).toEqual(names)
+    await stop()
+  })
+
+  for (const matterOnly of [false, true]) {
+    const mode = matterOnly ? 'matter only' : 'homekit and matter'
+
+    it(`uses homekit when matter is on for external accessories only (${mode})`, async () => {
+      boots({ matterOnly }, { externalsOnly: true })
+      await sleep(1500)
+      expect(run.unregistered).toEqual([])
+      expect(run.m.log.registerCalls).toBe(0)
+      expect(isOn()).toBe(true)
+      expect(run.log.lines.some(l => l.includes('for external accessories only'))).toBe(true)
+      await stop()
+    })
+
+    it(`keeps the homekit accessories working when homebridge drops the outlets (${mode})`, async () => {
+      // an older homebridge, that cannot say it is in this mode
+      boots({ matterOnly }, { externalsOnly: 'not told' })
+      await sleep(6500)
+      expect(run.m.log.registerCalls).toBe(1)
+      expect(run.unregistered).toEqual([])
+      expect(isOn()).toBe(true)
+      expect(run.log.lines.some(l => l.includes('" is published'))).toBe(false)
+      expect(run.log.lines.filter(l => l.includes('did not publish'))).toHaveLength(1)
+      await stop()
+    }, 15_000)
+
+    it(`removes the homekit accessories only once the outlets are published (${mode})`, async () => {
+      boots({ matterOnly }, { startingRefusals: 1 })
+      await sleep(1500)
+      expect(run.m.log.registerCalls).toBe(1)
+      expect(run.unregistered).toEqual([])
+      expect(isOn()).toBe(true)
+
+      await sleep(10_000)
+      expect(run.m.log.registerCalls).toBe(2)
+      expect(run.unregistered.map(a => a.displayName).sort()).toEqual(matterOnly
+        ? names
+        : ['Study Online'])
+      await stop()
+    }, 20_000)
+  }
 })
 
 describe('the energy settings', () => {
