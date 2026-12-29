@@ -42,6 +42,23 @@ export function useStorage() {
   return storage
 }
 
+/** Writes what Homebridge keeps for a Matter bridge that is online, and paired or not. */
+export function setMatterBridge(storage, platform, fabricCount) {
+  const dir = path.join(storage, 'matter', '0E1122334455')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(storage, 'config.json'), JSON.stringify({
+    bridge: { username: '0E:11:22:33:44:55' },
+    platforms: [
+      { platform },
+    ],
+  }))
+  fs.writeFileSync(path.join(dir, 'commissioning.json'), JSON.stringify({
+    commissioned: fabricCount > 0,
+    fabricCount,
+    fabrics: Array.from({ length: fabricCount }, () => ({ rootVendorId: 0x1349 })), // Apple Home
+  }))
+}
+
 /** A log that keeps every line, so tests can look for messages. */
 export function createLog() {
   const lines = []

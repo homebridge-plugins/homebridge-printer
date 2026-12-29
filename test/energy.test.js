@@ -10,8 +10,9 @@ import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { normaliseEnergyConfig, powerState } from '../lib/energy.js'
+import { pairingWait } from '../lib/matter-pairing.js'
 import { createPrinter } from './fake-ipp-printer.js'
-import { boot, homebridge, loadHomebridge, serialise, sleep, useStorage } from './harness.js'
+import { boot, homebridge, loadHomebridge, serialise, setMatterBridge, sleep, useStorage } from './harness.js'
 
 const DASHBOARD = 18590
 const CLUSTERS = new Set([
@@ -130,8 +131,9 @@ function makeMatter(api, { startingRefusals = 0, restored = [], externalsOnly } 
 }
 
 /** Starts the plugin with Matter on (or off), on Homebridge 2.5 (or another version). */
-function start(config, { matterOn = true, version, startingRefusals, restored, cachedHap = [], externalsOnly } = {}) {
+function start(config, { matterOn = true, version, startingRefusals, restored, cachedHap = [], externalsOnly, controllers = 1 } = {}) {
   let m
+  setMatterBridge(storage, 'Printer', controllers)
   run = boot(config, {
     setup: (api) => {
       m = makeMatter(api, { startingRefusals, restored, externalsOnly })
@@ -434,6 +436,19 @@ describe('matter is on, but cannot publish the outlets', () => {
       expect(run.log.lines.some(l => l.includes('" is published'))).toBe(false)
       expect(run.log.lines.filter(l => l.includes('did not publish'))).toHaveLength(1)
       await stop()
+    }, 15_000)
+
+    it(`keeps the homekit accessories until the matter bridge is paired (${mode})`, async () => {
+      const before = { ...pairingWait }
+      Object.assign(pairingWait, { tries: 5, everyMs: 300 })
+      boots({ matterOnly }, { controllers: 0 })
+      await sleep(3500)
+      expect(run.m.log.registerCalls).toBe(1)
+      expect(run.unregistered).toEqual([])
+      expect(isOn()).toBe(true)
+      expect(run.log.lines.filter(l => l.includes('are kept, as the Matter bridge'))).toHaveLength(1)
+      await stop()
+      Object.assign(pairingWait, before)
     }, 15_000)
 
     it(`removes the homekit accessories only once the outlets are published (${mode})`, async () => {

@@ -8,6 +8,7 @@ All notable changes to `@homebridge-plugins/homebridge-printer` will be document
 
 - fix(matter): keep the homekit accessories until the matter ones are really published
 - docs: add the certified by homebridge badge to the readme
+- fix(matter): keep the homekit accessories until the matter bridge is online and in apple home
 
 ## v1.0.3 (2026-12-27)
 
