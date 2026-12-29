@@ -303,8 +303,7 @@ describe('energy over matter', () => {
     await sleep(1500)
     expect(
       run.log.lines.some(l =>
-        /Energy in Apple Home is off: Matter is not turned on.*Settings → Matter Settings/.test(l),
-      ),
+        /Energy in Apple Home is off: Matter is not turned on.*Settings → Matter Settings/.test(l)),
     ).toBe(true)
     const dash = await (await fetch(`http://127.0.0.1:${DASHBOARD}/api/status`)).json()
     expect(dash.printers[0].energy.estimated).toBe(true)
