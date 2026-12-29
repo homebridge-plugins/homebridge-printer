@@ -9,6 +9,7 @@ Homebridge plugin to show HP and other AirPrint printers in Apple Home, with ink
 
 [![npm](https://img.shields.io/npm/v/@homebridge-plugins/homebridge-printer/latest?label=latest)](https://www.npmjs.com/package/@homebridge-plugins/homebridge-printer)
 [![npm](https://img.shields.io/npm/v/@homebridge-plugins/homebridge-printer/beta?label=beta)](https://github.com/homebridge-plugins/homebridge-printer/wiki/Beta-Version)<br>
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@homebridge-plugins/homebridge-printer.json&style=flat)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)<br>
 [![npm](https://img.shields.io/npm/dt/@homebridge-plugins/homebridge-printer)](https://www.npmjs.com/package/@homebridge-plugins/homebridge-printer)
 [![Discord](https://img.shields.io/discord/432663330281226270?color=728ED5&logo=discord&label=hb-discord)](https://discord.gg/bHjKNkN)
 
