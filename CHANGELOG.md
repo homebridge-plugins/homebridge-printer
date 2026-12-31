@@ -2,6 +2,12 @@
 
 All notable changes to `@homebridge-plugins/homebridge-printer` will be documented in this file.
 
+## v1.0.6 (Pending Release)
+
+### Changed
+
+- docs: remove the dark corners around the app icon in the logo
+
 ## v1.0.5 (2026-12-31)
 
 ### Changed
