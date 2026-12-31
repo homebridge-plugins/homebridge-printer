@@ -7,6 +7,7 @@ All notable changes to `@homebridge-plugins/homebridge-printer` will be document
 ### Changed
 
 - chore(deps): update the antfu eslint config to v11
+- fix(schema): show all settings of a printer, and add no empty printers on save
 
 ## v1.0.4 (2026-12-29)
 

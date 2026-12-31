@@ -42,6 +42,16 @@ function layoutKeys(items) {
   })
 }
 
+/** Every list in the layout that shows its entries one below the other. */
+function layoutLists(items) {
+  return (items ?? []).filter(item => typeof item === 'object').flatMap(item => [
+    ...(item.type === 'array'
+      ? [item]
+      : []),
+    ...layoutLists(item.items),
+  ])
+}
+
 function schemaHas(key) {
   let node = schemaFile.schema
   for (const part of key.split('.')) {
@@ -90,6 +100,13 @@ describe('the settings schema', () => {
       matterOnly: false,
     }
     expect(validate(config), JSON.stringify(validate.errors)).toBe(true)
+  })
+
+  // The Homebridge UI sees each part as an entry of its own. With more parts, it hid settings and saved empty entries
+  it('has one part for each list in the layout', () => {
+    const lists = layoutLists(schemaFile.layout)
+    expect(lists.length).toBeGreaterThan(0)
+    expect(lists.filter(list => list.items.length !== 1).map(list => list.key)).toEqual([])
   })
 
   it('shows only fields that exist in the layout', () => {

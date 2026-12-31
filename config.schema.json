@@ -181,38 +181,43 @@
       "orderable": false,
       "buttonText": "Add another printer",
       "items": [
-        "printers[].address",
-        "printers[].name",
-        "printers[].onlineSwitch",
-        "printers[].printingSwitch",
         {
           "type": "fieldset",
-          "title": "More options",
-          "expandable": true,
-          "expanded": false,
           "items": [
-            "printers[].lowInkThreshold",
-            "printers[].polling",
-            "printers[].marker",
-            "printers[].history",
-            "printers[].manufacturer",
-            "printers[].model",
-            "printers[].serialNumber"
-          ]
-        },
-        {
-          "type": "fieldset",
-          "title": "Energy in Apple Home",
-          "expandable": true,
-          "expanded": false,
-          "description": "Defaults are HP's figures for the DeskJet 2800 series (ready 2.8 W, sleep 1.4 W, off 0.3 W). Change them for other printers.",
-          "items": [
-            "printers[].energy.enabled",
-            "printers[].energy.printingWatts",
-            "printers[].energy.readyWatts",
-            "printers[].energy.sleepWatts",
-            "printers[].energy.offWatts",
-            "printers[].energy.sleepAfterMinutes"
+            "printers[].address",
+            "printers[].name",
+            "printers[].onlineSwitch",
+            "printers[].printingSwitch",
+            {
+              "type": "fieldset",
+              "title": "More options",
+              "expandable": true,
+              "expanded": false,
+              "items": [
+                "printers[].lowInkThreshold",
+                "printers[].polling",
+                "printers[].marker",
+                "printers[].history",
+                "printers[].manufacturer",
+                "printers[].model",
+                "printers[].serialNumber"
+              ]
+            },
+            {
+              "type": "fieldset",
+              "title": "Energy in Apple Home",
+              "expandable": true,
+              "expanded": false,
+              "description": "Defaults are HP's figures for the DeskJet 2800 series (ready 2.8 W, sleep 1.4 W, off 0.3 W). Change them for other printers.",
+              "items": [
+                "printers[].energy.enabled",
+                "printers[].energy.printingWatts",
+                "printers[].energy.readyWatts",
+                "printers[].energy.sleepWatts",
+                "printers[].energy.offWatts",
+                "printers[].energy.sleepAfterMinutes"
+              ]
+            }
           ]
         }
       ]
