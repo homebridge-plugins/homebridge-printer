@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Finds printers on the network, and tests the connection to the ones in the settings. */
-import { ActionRow, changeConfig, errorText, getHost, NO_CHANGE, request, showError, useConfig } from '@bwp91/plugin-ui-kit'
+import { ActionRow, ButtonRow, changeConfig, EmptyText, errorText, getHost, NO_CHANGE, NoticeBox, request, showError, UiCard, useConfig } from '@bwp91/plugin-ui-kit'
 import { computed, reactive, ref } from 'vue'
 
 import { printersIn, withAddress } from './printers.js'
@@ -90,55 +90,59 @@ async function test(address: string): Promise<void> {
 </script>
 
 <template>
-  <div class="mb-3">
-    <button type="button" class="btn btn-primary mx-0" :disabled="isSearching" @click="search">
-      {{ isSearching ? 'Searching for about 3 seconds…' : 'Find printers on my network' }}
-    </button>
-    <div aria-live="polite">
-      <p v-if="problem" class="text-danger mt-2">
-        {{ problem }}
-      </p>
-      <p v-if="found && !found.length" class="uk-muted mt-2">
-        No printers answered. Make sure the printer is on and on the same network as Homebridge, or type its IP address in the form below.
-      </p>
-      <ul v-if="found?.length" class="list-group mt-2">
-        <li v-for="printer in found" :key="printer.address" class="list-group-item d-flex justify-content-between align-items-center">
-          <div class="pe-2">
-            <!-- Without the end of the serial number, which many printers put behind their name -->
-            <div>{{ printer.name.replace(/\s*\[[0-9a-f]{6}\]\s*$/i, '') }}</div>
-            <div class="text-muted uk-small">
-              {{ [printer.model, printer.host].filter(Boolean).join(' · ') }}
-            </div>
-          </div>
-          <span v-if="isAdded(printer)" class="badge bg-secondary badge-secondary">Added</span>
-          <button v-else type="button" class="btn btn-primary m-0 py-1" @click="add(printer)">
-            Add
-          </button>
-        </li>
-      </ul>
-    </div>
-    <ul v-if="printers.length" class="list-group mt-3">
-      <ActionRow
-        v-for="printer in printers"
-        :key="printer.address"
-        :title="printer.name?.trim() || 'Printer'"
-        :text="printer.address"
-        button-text="Test connection"
-        :label="`Test connection to ${printer.name?.trim() || printer.address}`"
-        @run="test(printer.address)"
-      >
-        <div
-          v-if="tests[printer.address]"
-          class="uk-small"
-          :class="{ 'text-success': tests[printer.address].isGood, 'text-danger': tests[printer.address].isGood === false }"
-          role="status"
+  <div>
+    <UiCard title="Find Printers" text="Searches your network for printers. To add one by hand, enter its IP address or .local name in the form below.">
+      <ButtonRow>
+        <button type="button" class="btn btn-primary" :disabled="isSearching" @click="search">
+          {{ isSearching ? 'Searching…' : 'Search' }}
+        </button>
+      </ButtonRow>
+      <div aria-live="polite">
+        <EmptyText v-if="isSearching">
+          This takes about 3 seconds.
+        </EmptyText>
+        <NoticeBox v-if="problem" kind="error">
+          {{ problem }}
+        </NoticeBox>
+        <EmptyText v-if="found && !found.length">
+          No printer answered. Make sure the printer is on and on the same network as Homebridge, or enter its IP address in the form below.
+        </EmptyText>
+        <ul v-if="found?.length" class="list-group">
+          <!-- Without the end of the serial number, which many printers put behind their name -->
+          <ActionRow
+            v-for="printer in found"
+            :key="printer.address"
+            :title="printer.name.replace(/\s*\[[0-9a-f]{6}\]\s*$/i, '')"
+            :text="[printer.model, printer.host].filter(Boolean).join(' · ')"
+            button-text="Add"
+            :label="`Add ${printer.name}`"
+            :done="isAdded(printer) ? 'Added' : undefined"
+            @run="add(printer)"
+          />
+        </ul>
+      </div>
+    </UiCard>
+    <UiCard v-if="printers.length" title="Test Connection">
+      <ul class="list-group">
+        <ActionRow
+          v-for="printer in printers"
+          :key="printer.address"
+          :title="printer.name?.trim() || 'Printer'"
+          :text="printer.address"
+          button-text="Test"
+          :label="`Test connection to ${printer.name?.trim() || printer.address}`"
+          @run="test(printer.address)"
         >
-          {{ tests[printer.address].text }}
-        </div>
-      </ActionRow>
-    </ul>
-    <p v-if="config && !printers.length" class="uk-muted uk-small mt-2 mb-0">
-      Enter your printer's IP address or .local name below, click <strong>Save</strong>, then restart Homebridge.
-    </p>
+          <div
+            v-if="tests[printer.address]"
+            class="uk-hint"
+            :class="{ 'text-success': tests[printer.address].isGood, 'text-danger': tests[printer.address].isGood === false }"
+            role="status"
+          >
+            {{ tests[printer.address].text }}
+          </div>
+        </ActionRow>
+      </ul>
+    </UiCard>
   </div>
 </template>

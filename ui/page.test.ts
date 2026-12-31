@@ -45,7 +45,7 @@ describe('the settings page', () => {
     const { click, host, text } = await open({ config: undefined })
     await click('Continue →')
     expect(host.isFormShown).toBe(true)
-    expect(text()).toContain('Enter your printer\'s IP address')
+    expect(text()).toContain('enter its IP address or .local name in the form below')
     expect(host.save()).toEqual([
       {
         platform: 'Printer',
@@ -169,7 +169,7 @@ describe('find printers', () => {
   async function search(data = {}) {
     const opened = await open(data)
     await opened.click('Settings')
-    await opened.click('Find printers on my network')
+    await opened.click('Search')
     return opened
   }
 
@@ -213,7 +213,7 @@ describe('find printers', () => {
         '/discover': () => ({ printers: [] }),
       },
     })
-    expect(none.text()).toContain('No printers answered')
+    expect(none.text()).toContain('No printer answered')
     const failed = await search({
       requests: {
         '/discover': () => {
@@ -232,12 +232,12 @@ describe('test connection', () => {
       requests: { '/test': answer },
     })
     await click('Settings')
-    await click('Test connection')
+    await click('Test connection to Office')
     expect(answer).toHaveBeenCalledWith({ address: '192.168.1.20' })
     expect(text()).toContain('✓ Connected – HP DeskJet 2800e series – Black Cartridge 8% · Color ?')
 
     answer.mockReturnValueOnce({ message: 'timed out', ok: false })
-    await click('Test connection')
+    await click('Test connection to Office')
     expect(text()).toContain('✕ timed out')
     expect(text()).not.toContain('Connected')
   })

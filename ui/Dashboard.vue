@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The dashboard of the web page that the plugin serves, with the same code. */
-import { readConfig, request, useConfig } from '@bwp91/plugin-ui-kit'
+import { ButtonRow, readConfig, request, useConfig } from '@bwp91/plugin-ui-kit'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import { withAddress } from './printers.js'
@@ -44,10 +44,10 @@ onUnmounted(() => clearInterval(timer))
 
 <template>
   <div>
-    <div ref="place" class="printers mb-3" />
-    <div v-if="webPage" class="text-center">
-      <a :href="webPage" class="btn btn-primary" target="_blank" rel="noreferrer noopener">Open full-screen dashboard</a>
-    </div>
+    <div ref="place" class="printers" />
+    <ButtonRow v-if="webPage">
+      <a :href="webPage" class="btn btn-primary" target="_blank" rel="noreferrer noopener">Open Dashboard</a>
+    </ButtonRow>
   </div>
 </template>
 
