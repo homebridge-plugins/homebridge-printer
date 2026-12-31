@@ -2,7 +2,7 @@
 
 All notable changes to `@homebridge-plugins/homebridge-printer` will be documented in this file.
 
-## v1.0.5 (Pending Release)
+## v1.0.5 (2026-12-31)
 
 ### Changed
 
