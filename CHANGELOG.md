@@ -2,12 +2,13 @@
 
 All notable changes to `@homebridge-plugins/homebridge-printer` will be documented in this file.
 
-## v1.0.6 (Pending Release)
+## v1.1.0 (Pending Release)
 
 ### Changed
 
 - docs: remove the dark corners around the app icon in the logo
 - chore(github): let Dependabot check for updates once a month, with small updates together
+- feat(ui): use the shared settings page, and take over the settings of the older printer plugin
 
 ## v1.0.5 (2026-12-31)
 
