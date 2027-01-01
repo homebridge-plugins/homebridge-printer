@@ -10,6 +10,7 @@ All notable changes to `@homebridge-plugins/homebridge-printer` will be document
 - chore(github): let Dependabot check for updates once a month, with small updates together
 - feat(ui): use the shared settings page, and take over the settings of the older printer plugin
 - fix(ui): give the settings page the same look as in the other plugins
+- chore(github): use the default code scanning of github, without a workflow file
 
 ## v1.0.5 (2026-12-31)
 
